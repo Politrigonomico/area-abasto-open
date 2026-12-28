@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sistema de Abasto{% endblock %}</title>
+  <link rel="stylesheet" href="{{ root_path }}/static/css/app.css">
+  <script>window.rootPath = "{{ root_path }}";</script>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <div>
+          <div style="font-size:18px;font-weight:600;color:#fff;line-height:1.2">Sistema de Abasto</div>
+          <div style="font-size:14px;color:#4d7deb;margin-top:1px">Comuna de Fighiera</div>
+        </div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Pagina Principal - Area de Abasto</div>
+      <a href="{{ root_path }}/" class="nav-link {% if active == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">▦</span> Pagina Principal
+      </a>
+
+      <div class="nav-section">Gestión</div>
+      <a href="{{ root_path }}/abastecedores" class="nav-link {% if active == 'abastecedores' %}active{% endif %}">
+        <span class="nav-icon">◉</span> Abastecedores
+      </a>
+      <a href="{{ root_path }}/categorias-page" class="nav-link {% if active == 'categorias' %}active{% endif %}">
+        <span class="nav-icon">◈</span> Categorías
+      </a>
+
+      <div class="nav-section">Finanzas</div>
+      <a href="{{ root_path }}/reportes/mensual" class="nav-link {% if active == 'reportes' %}active{% endif %}">
+        <span class="nav-icon">◎</span> Informe mensual
+      </a>
+
+      <div class="nav-section">Configuración</div>
+      <a href="{{ root_path }}/parametros" class="nav-link {% if active == 'parametros' %}active{% endif %}">
+        <span class="nav-icon">◐</span> Valor del módulo
+      </a>
+      <a href="{{ root_path }}/configuracion" class="nav-link {% if active == 'configuracion' %}active{% endif %}">
+        <span class="nav-icon">🛠</span> Ajustes del Sistema
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="topbar" {% if modo_laboratorio %}style="background: #fff8e1; border-bottom: 2px solid #ffb300;"{% endif %}>
+      <div class="topbar-title" style="display:flex;align-items:center;gap:10px">
+        {% block topbar_title %}{% endblock %}
+        {% if modo_laboratorio %}
+          <span style="background: #ffb300; color: #5d4037; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;" title="Los datos cargados aquí no afectarán la base de datos real y se borrarán al desactivar este modo.">
+            🧪 MODO LABORATORIO
+          </span>
+        {% endif %}
+      </div>
+      <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+    </div>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+</div>
+
+<script>
+async function apiFetch(url, options = {}) {
+  const root = window.rootPath || "";
+  let fullUrl = url;
+  if (url.startsWith('/') && !url.startsWith(root)) {
+    fullUrl = root + url;
+  }
+  const res = await fetch(fullUrl, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  if (res.status === 401) {
+    window.location.href = root + "/login";
+    return;
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Error desconocido' }));
+    throw new Error(err.detail || 'Error en la solicitud');
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+function showAlert(msg, type = 'success') {
+  const el = document.getElementById('alert-global');
+  if (!el) return;
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

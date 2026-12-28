@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Configuración Inicial - Sistema de Abasto</title>
+    <link rel="stylesheet" href="{{ root_path }}/static/css/app.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            color: #1f2937;
+        }
+        .setup-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 440px;
+            box-sizing: border-box;
+        }
+        .setup-box h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #1e3a8a;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .setup-box p {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .error {
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+        .info-badge {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-box">
+        <h2>Configuración Inicial</h2>
+        <p>Estás iniciando el sistema por primera vez. Crea la cuenta de administración principal.</p>
+        
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <div class="info-badge">
+            <span>ℹ️</span>
+            <span>Este registro se puede realizar <strong>una sola vez</strong>. Una vez creado, esta pantalla se bloqueará permanentemente.</span>
+        </div>
+
+        <form action="{{ root_path }}/setup" method="POST" onsubmit="return validarFormulario()">
+            <div class="form-group">
+                <label for="email">Correo Electrónico (Hotmail)</label>
+                <input type="email" id="email" name="email" required placeholder="ejemplo@hotmail.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••" minlength="6">
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirmar Contraseña</label>
+                <input type="password" id="confirm_password" name="confirm_password" required placeholder="••••••••" minlength="6">
+            </div>
+            <button type="submit" class="btn">Registrar y Acceder</button>
+        </form>
+    </div>
+
+    <script>
+        function validarFormulario() {
+            var pass = document.getElementById("password").value;
+            var confirmPass = document.getElementById("confirm_password").value;
+            if (pass !== confirmPass) {
+                alert("Las contraseñas no coinciden.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

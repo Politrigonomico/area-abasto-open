@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% block title %}Ajustes del Sistema{% endblock %}
+{% block topbar_title %}Ajustes del Sistema{% endblock %}
+
+{% block content %}
+<div id="alert-global" class="alert" style="display:none"></div>
+
+<div style="display:grid;grid-template-columns:420px 1fr;gap:16px;align-items:start">
+
+  <!-- COLUMNA IZQUIERDA: CONFIGURACIONES -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    
+    <!-- CARD 1: CORRELATIVO DE RECIBOS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔢 Correlativo de Recibos</span>
+      </div>
+      
+      <div style="margin-bottom:20px">
+        <div style="font-size:13px;color:#888;margin-bottom:4px">Próximo número a emitir (estimado)</div>
+        <div style="font-size:36px;font-weight:600;color:#1a3a5c" id="display-correlativo">Cargando...</div>
+        <p style="font-size: 12px; color: #666; margin-top: 8px; line-height: 1.4;">
+          El sistema asigna e incrementa automáticamente este número. Si existió algún desfase con los recibos físicos, podés alinearlo manualmente.
+        </p>
+      </div>
+
+      <div style="border-top:1px solid #f0f0ec;padding-top:16px">
+        <div style="font-size:13px;font-weight:500;margin-bottom:12px">Alinear contador de recibos</div>
+        <div class="form-grid">
+          <div class="field" style="margin-bottom: 12px;">
+            <label style="font-size: 12px; font-weight: 600; color: #555;">Siguiente número de recibo *</label>
+            <input type="number" id="nuevo-correlativo" placeholder="Ej: 1500" min="1" step="1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+            <small style="color: #888; font-size: 11px; margin-top: 4px; display: block;">
+              Se registrará internamente restándole 1 para que el próximo recibo use exactamente este valor.
+            </small>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="actualizarCorrelativo()">
+          Alinear contador
+        </button>
+      </div>
+    </div>
+
+    <!-- CARD 2: MODO LABORATORIO -->
+    <div class="card" id="card-laboratorio" style="transition: all 0.3s ease;">
+      <div class="card-header">
+        <span class="card-title" id="titulo-lab">🧪 Modo Laboratorio / Switch de Pruebas</span>
+      </div>
+      <p style="font-size: 13px; color: #666; margin-bottom: 16px; line-height: 1.4;">
+        Permite entrenar personal nuevo o pasantes en un entorno de pruebas totalmente aislado.
+      </p>
+      <div style="background:#fff9db; border-left:4px solid #f59f00; padding:10px; border-radius:4px; font-size:12px; color:#664d03; margin-bottom:16px; line-height:1.4;">
+        <strong>ATENCIÓN:</strong> Al desactivar el Modo Laboratorio, <strong>todos los datos cargados durante las pruebas se borrarán permanentemente</strong> y se restaurará el acceso a la base de datos de producción real.
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span id="lab-status-badge" class="badge" style="font-size: 11px; padding: 4px 10px; border-radius: 99px;">Cargando...</span>
+        <button id="btn-toggle-lab" class="btn btn-sm" onclick="toggleModoLaboratorio()">
+          Cargar...
+        </button>
+      </div>
+    </div>
+
+    <!-- CARD 3: CONFIGURACIÓN DE CORREO (SMTP) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">✉ Configuración de Correo Emisor (SMTP)</span>
+      </div>
+      <p style="font-size: 13px; color: #666; margin-bottom: 16px; line-height: 1.4;">
+        Configurá los datos del correo desde donde se enviarán las notificaciones de deuda (Hotmail, Outlook, Gmail, etc.).
+      </p>
+      
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px; font-weight:600; color:#555; display:block; margin-bottom:4px;">Servidor SMTP *</label>
+          <input type="text" id="smtp-host" placeholder="smtp.office365.com" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px; font-weight:600; color:#555; display:block; margin-bottom:4px;">Puerto *</label>
+          <input type="number" id="smtp-port" placeholder="587" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px; font-weight:600; color:#555; display:block; margin-bottom:4px;">Correo Emisor *</label>
+          <input type="email" id="smtp-user" placeholder="ejemplo@hotmail.com" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px; font-weight:600; color:#555; display:block; margin-bottom:4px;">Contraseña del Correo *</label>
+          <input type="password" id="smtp-password" placeholder="••••••••" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; box-sizing:border-box;">
+          <small style="color:#888; font-size:11px; margin-top:4px; display:block; line-height:1.3;">
+            Nota: Si usás Gmail o verificación en dos pasos, debés ingresar una <strong>contraseña de aplicación</strong>.
+          </small>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" style="margin-top:16px; width:100%;" onclick="actualizarSMTP()">
+        Guardar Configuración
+      </button>
+    </div>
+
+  </div>
+
+  <!-- COLUMNA DERECHA: REGISTRO DE AUDITORÍA -->
+  <div class="card" style="display: flex; flex-direction: column;">
+    <div class="card-header" style="margin-bottom: 12px;">
+      <span class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        📝 Registro de Auditoría (Últimos 50 cambios)
+      </span>
+      <button class="btn btn-sm" onclick="cargarLogs()" title="Actualizar logs">
+        🔄 Actualizar
+      </button>
+    </div>
+    
+    <p style="font-size: 13px; color: #666; margin-bottom: 16px;">
+      Historial detallado de operaciones administrativas y modificaciones críticas del sistema.
+    </p>
+
+    <div class="table-wrap" style="overflow-y: auto; max-height: 520px; border: 1px solid #e8e8e4; border-radius: 6px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+          <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 10;">
+            <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #475569;">Fecha / Hora</th>
+            <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #475569;">Usuario</th>
+            <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #475569;">Acción</th>
+            <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #475569;">Detalle</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-logs">
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 24px; color: #888;">Cargando historial de cambios...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let labActive = false;
+
+// Formateador de fecha/hora para la UI
+function fmtDateTime(dtStr) {
+  if (!dtStr) return '—';
+  try {
+    const d = new Date(dtStr);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const seconds = String(d.getSeconds()).padStart(2, '0');
+    return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+  } catch (e) {
+    return dtStr;
+  }
+}
+
+// Retorna el estilo de badge según la acción para una vista premium
+function getBadgeHtml(accion) {
+  let styleClass = "badge-gray";
+  let background = "#f1f5f9";
+  let color = "#475569";
+  
+  if (accion.includes("ELIMINAR") || accion.includes("BORRAR")) {
+    background = "#fef2f2";
+    color = "#b91c1c";
+  } else if (accion.includes("CREAR") || accion.includes("NUEVO")) {
+    background = "#ecfdf5";
+    color = "#047857";
+  } else if (accion.includes("MODIFICAR") || accion.includes("ACTUALIZAR") || accion.includes("AJUSTE")) {
+    background = "#eff6ff";
+    color = "#1d4ed8";
+  } else if (accion.includes("MODO_LABORATORIO")) {
+    background = "#fffbeb";
+    color = "#b45309";
+  } else if (accion.includes("REGISTRAR_PAGO")) {
+    background = "#f0fdf4";
+    color = "#15803d";
+  }
+  
+  return `<span class="badge" style="background: ${background}; color: ${color}; font-weight: 600; letter-spacing: 0.02em; font-size: 10px; border: 1px solid rgba(0,0,0,0.05); text-transform: uppercase;">${accion}</span>`;
+}
+
+// Carga el estado actual del correlativo
+async function cargarCorrelativo() {
+  try {
+    const res = await apiFetch('/api/configuracion/correlativo');
+    document.getElementById('display-correlativo').textContent = String(res.proximo).padStart(6, '0');
+    document.getElementById('nuevo-correlativo').value = res.proximo;
+  } catch (e) {
+    console.error('Error al cargar correlativo:', e);
+    document.getElementById('display-correlativo').textContent = 'Error';
+  }
+}
+
+// Actualiza el correlativo de recibos
+async function actualizarCorrelativo() {
+  const nuevoVal = parseInt(document.getElementById('nuevo-correlativo').value, 10);
+  if (!nuevoVal || nuevoVal <= 0) {
+    showAlert('Por favor, ingresá un número válido y mayor a cero.', 'danger');
+    return;
+  }
+  
+  const formattedNext = String(nuevoVal).padStart(6, '0');
+  const confirmacion = confirm(
+    `¿Confirmás el ajuste manual del correlativo?\n\n` +
+    `La próxima boleta que emita el sistema tendrá el número: ${formattedNext}.\n\n` +
+    `Esta acción se registrará en el historial de auditoría.`
+  );
+  
+  if (!confirmacion) return;
+  
+  try {
+    const res = await apiFetch('/api/configuracion/correlativo', {
+      method: 'PUT',
+      body: JSON.stringify({ nuevo_numero: nuevoVal })
+    });
+    
+    showAlert(res.mensaje);
+    await cargarCorrelativo();
+    await cargarLogs();
+  } catch (e) {
+    showAlert(e.message, 'danger');
+  }
+}
+
+// Carga el estado de Modo Laboratorio
+async function actualizarUIModoLaboratorio() {
+  try {
+    const res = await apiFetch('/api/configuracion/modo-laboratorio');
+    labActive = res.modo_laboratorio;
+    
+    const badge = document.getElementById('lab-status-badge');
+    const button = document.getElementById('btn-toggle-lab');
+    const card = document.getElementById('card-laboratorio');
+    const titulo = document.getElementById('titulo-lab');
+    
+    if (labActive) {
+      badge.textContent = 'ACTIVO';
+      badge.style.background = '#ffecb3';
+      badge.style.color = '#7f5f00';
+      badge.style.border = '1px solid #ffe082';
+      button.textContent = 'Desactivar';
+      button.className = 'btn btn-danger btn-sm';
+      card.style.borderColor = '#ffb300';
+      card.style.background = '#fffdf0';
+      titulo.style.color = '#b78103';
+    } else {
+      badge.textContent = 'INACTIVO';
+      badge.style.background = '#f1f5f9';
+      badge.style.color = '#64748b';
+      badge.style.border = '1px solid #e2e8f0';
+      button.textContent = 'Activar';
+      button.className = 'btn btn-primary btn-sm';
+      card.style.borderColor = '#e2e8f0';
+      card.style.background = '#fff';
+      titulo.style.color = '';
+    }
+  } catch (e) {
+    console.error('Error al cargar estado de modo laboratorio:', e);
+  }
+}
+
+// Conmuta el estado de Modo Laboratorio
+async function toggleModoLaboratorio() {
+  const proximoEstado = !labActive;
+  let confirmacion = false;
+  
+  if (proximoEstado) {
+    confirmacion = confirm(
+      "¿Deseás activar el MODO LABORATORIO?\n\n" +
+      "El sistema cambiará a una base de datos limpia de pruebas para entrenamiento de personal. " +
+      "Los datos reales de producción no se verán afectados y se generará un log de auditoría."
+    );
+  } else {
+    confirmacion = confirm(
+      "¿Deseás desactivar el MODO LABORATORIO?\n\n" +
+      "ATENCIÓN CRÍTICA: Se eliminarán de forma permanente todos los datos y recibos generados durante el modo de pruebas. " +
+      "Esta acción no se puede deshacer. Se volverá a la base de datos de producción real."
+    );
+  }
+  
+  if (!confirmacion) return;
+  
+  try {
+    const btn = document.getElementById('btn-toggle-lab');
+    btn.disabled = true;
+    btn.textContent = proximoEstado ? 'Activando...' : 'Desactivando...';
+    
+    const res = await apiFetch('/api/configuracion/modo-laboratorio', {
+      method: 'PUT',
+      body: JSON.stringify({ modo_laboratorio: proximoEstado })
+    });
+    
+    showAlert(res.mensaje);
+    setTimeout(() => {
+      window.location.reload();
+    }, 1500);
+  } catch(e) {
+    showAlert(e.message, 'danger');
+    document.getElementById('btn-toggle-lab').disabled = false;
+    await actualizarUIModoLaboratorio();
+  }
+}
+
+// Carga la lista de logs de auditoría
+async function cargarLogs() {
+  const tbody = document.getElementById('tabla-logs');
+  try {
+    const logs = await apiFetch('/api/configuracion/logs-auditoria');
+    if (!logs || logs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 24px; color: #888;">No hay registros de auditoría aún.</td></tr>`;
+      return;
+    }
+    
+    tbody.innerHTML = logs.map((log, index) => {
+      const isEven = index % 2 === 0;
+      const bg = isEven ? '#fff' : '#f8fafc';
+      return `
+        <tr style="background: ${bg}; border-bottom: 1px solid #f1f5f9; transition: background 0.15s;">
+          <td style="padding: 10px 12px; white-space: nowrap; color: #475569; font-family: monospace;">${fmtDateTime(log.created_at)}</td>
+          <td style="padding: 10px 12px; font-weight: 500; color: #334155;">${log.username}</td>
+          <td style="padding: 10px 12px;">${getBadgeHtml(log.accion)}</td>
+          <td style="padding: 10px 12px; color: #334155; line-height: 1.4;">${log.descripcion}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Error al cargar logs:', e);
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 24px; color: #ef4444;">Error al cargar los registros de auditoría: ${e.message}</td></tr>`;
+  }
+}
+
+// Carga la configuración SMTP
+async function cargarSMTP() {
+  try {
+    const res = await apiFetch('/api/configuracion/smtp');
+    document.getElementById('smtp-host').value = res.smtp_host || 'smtp.office365.com';
+    document.getElementById('smtp-port').value = res.smtp_port || 587;
+    document.getElementById('smtp-user').value = res.smtp_user || '';
+    document.getElementById('smtp-password').value = res.smtp_password || '';
+  } catch (e) {
+    console.error('Error al cargar configuración SMTP:', e);
+  }
+}
+
+// Guarda la configuración SMTP
+async function actualizarSMTP() {
+  const host = document.getElementById('smtp-host').value.trim();
+  const port = parseInt(document.getElementById('smtp-port').value, 10);
+  const user = document.getElementById('smtp-user').value.trim();
+  const pass = document.getElementById('smtp-password').value.trim();
+  
+  if (!host || !port || !user || !pass) {
+    showAlert('Todos los campos son obligatorios.', 'danger');
+    return;
+  }
+  
+  try {
+    const res = await apiFetch('/api/configuracion/smtp', {
+      method: 'PUT',
+      body: JSON.stringify({
+        smtp_host: host,
+        smtp_port: port,
+        smtp_user: user,
+        smtp_password: pass
+      })
+    });
+    showAlert(res.mensaje);
+    await cargarLogs();
+  } catch (e) {
+    showAlert(e.message, 'danger');
+  }
+}
+
+// Inicialización de la página
+async function init() {
+  await cargarCorrelativo();
+  await actualizarUIModoLaboratorio();
+  await cargarSMTP();
+  await cargarLogs();
+}
+
+init();
+</script>
+{% endblock %}
